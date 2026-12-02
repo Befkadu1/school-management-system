@@ -16,13 +16,14 @@ export const ListRow = memo(({ item, columns, withAction = false }: Props) => {
   const action = item.action;
 
   return (
-    <div className="ruled-row" style={{ gridTemplateColumns: columns }} aria-label={item.label}>
+    // A fieldset is the native named group for the row. Its UA border and margin are reset; the row's bottom rule comes from .ruled-row.
+    <fieldset className="ruled-row" aria-label={item.label} style={{ gridTemplateColumns: columns, margin: 0, minWidth: 0, borderTop: 0, borderLeft: 0, borderRight: 0 }}>
       {item.columns.map((column, i) => <span key={i} className={column.className}>{column.text}</span>)}
       {withAction && (
         <span>
           {action && <button className="btn" onClick={() => run(action.command)}>{action.label}</button>}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 });
