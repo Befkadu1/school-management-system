@@ -5,6 +5,7 @@ import {
 } from '../../store/attendance-slice';
 import { fetchClasses, selectClasses } from '../../store/school-slice';
 import { useCommand } from '../../core/platform-provider';
+import { Field } from '../../components/field-factory';
 import {
   MarkAttendanceCommand, MarkEveryoneCommand, RedoAttendanceCommand,
   SaveAttendanceCommand, SelectAttendanceContextCommand, UndoAttendanceCommand,
@@ -67,21 +68,24 @@ const Toolbar = () => {
 
   return (
     <div className="toolbar">
-      <label className="field">
-        Class
-        <select value={classId ?? ''} onChange={(e) => changeSelection({ classId: Number(e.target.value) })}>
-          {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}, {c.homeroomTeacher}</option>)}
-        </select>
-      </label>
-      <label className="field">
-        Date
-        <input
-          type="date"
-          value={date}
-          max={todayIso()}
-          onChange={(e) => e.target.value && changeSelection({ date: e.target.value })}
-        />
-      </label>
+      <Field label="Class">
+        {(control) => (
+          <select {...control} value={classId ?? ''} onChange={(e) => changeSelection({ classId: Number(e.target.value) })}>
+            {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}, {c.homeroomTeacher}</option>)}
+          </select>
+        )}
+      </Field>
+      <Field label="Date">
+        {(control) => (
+          <input
+            {...control}
+            type="date"
+            value={date}
+            max={todayIso()}
+            onChange={(e) => e.target.value && changeSelection({ date: e.target.value })}
+          />
+        )}
+      </Field>
       <button className="btn" disabled={roster.length === 0} onClick={() => run(new MarkEveryoneCommand('present'))}>
         Mark everyone present
       </button>
@@ -151,21 +155,22 @@ const Row = memo(({ student, index, mark, onMark }: RowProps) => (
   <div className="ruled-row" style={{ gridTemplateColumns: '32px minmax(0, 1fr) auto' }}>
     <span className="muted num">{index + 1}</span>
     <span>{fullName(student)}</span>
-    <span className="marks" role="group" aria-label={`Attendance for ${fullName(student)}`}>
+    {/* A fieldset is the native group for the three status buttons. Its default border, padding and margin are reset to keep the old look. */}
+    <fieldset className="marks" aria-label={`Attendance for ${fullName(student)}`} style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}>
       {OPTIONS.map((option) => (
         <button
           key={option.status}
           className="mark"
           data-status={option.status}
           aria-pressed={mark === option.status}
-          aria-label={option.status}
+          aria-label={`${option.status} (${option.short})`}
           title={option.status}
           onClick={() => onMark(student.id, option.status)}
         >
           {option.short}
         </button>
       ))}
-    </span>
+    </fieldset>
   </div>
 ));
 

@@ -3,7 +3,7 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import { studentsActions, studentSelectors } from '../../store/students-slice';
 import { fetchClasses, selectClasses } from '../../store/school-slice';
 import { VirtualList } from '../../components/virtual-list';
-import { createField, type FieldSpec } from '../../components/field-factory';
+import { createField, Field, splitFieldErrors, type FieldSpec } from '../../components/field-factory';
 import { useCommand, useCommandBus, useViewFactory } from '../../core/platform-provider';
 import { CreateStudentCommand, FilterStudentsByClassCommand, SearchStudentsCommand } from './students.command';
 import { ListRow } from '../../core/views/list-row';
@@ -42,25 +42,29 @@ const Filters = ({ adding, onToggleAdding }: { adding: boolean; onToggleAdding: 
 
   return (
     <div className="toolbar">
-      <label className="field">
-        Search
-        <input
-          type="search"
-          value={search}
-          placeholder="e.g. Hana Tesfaye"
-          onChange={(e) => run(new SearchStudentsCommand(e.target.value))}
-        />
-      </label>
-      <label className="field">
-        Class
-        <select
-          value={classId ?? ''}
-          onChange={(e) => run(new FilterStudentsByClassCommand(e.target.value ? Number(e.target.value) : null))}
-        >
-          <option value="">All classes</option>
-          {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}
-        </select>
-      </label>
+      <Field label="Search">
+        {(control) => (
+          <input
+            {...control}
+            type="search"
+            value={search}
+            placeholder="e.g. Hana Tesfaye"
+            onChange={(e) => run(new SearchStudentsCommand(e.target.value))}
+          />
+        )}
+      </Field>
+      <Field label="Class">
+        {(control) => (
+          <select
+            {...control}
+            value={classId ?? ''}
+            onChange={(e) => run(new FilterStudentsByClassCommand(e.target.value ? Number(e.target.value) : null))}
+          >
+            <option value="">All classes</option>
+            {classes.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}</option>)}
+          </select>
+        )}
+      </Field>
       <button className="btn" onClick={onToggleAdding}>{adding ? 'Cancel' : 'Add student'}</button>
     </div>
   );
@@ -71,6 +75,8 @@ const AddStudentForm = ({ onSaved }: { onSaved: () => void }) => {
   const fields = useStudentFields();
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState<string | null>(null);
+  // Field errors from the API go next to their field; anything else stays at the top of the form.
+  const { fieldErrors, formError } = splitFieldErrors(error ?? '', FORM_KEYS);
 
   // await the command when its outcome decides what the UI does next
   const save = async () => {
@@ -89,8 +95,10 @@ const AddStudentForm = ({ onSaved }: { onSaved: () => void }) => {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); void save(); }} aria-label="Add student">
-      <div className="form-grid">{fields.map((field) => createField(field, form[field.name], change))}</div>
-      {error && <p className="error" role="alert">{error}</p>}
+      <div className="form-grid">
+        {fields.map((field) => createField(field, form[field.name], change, fieldErrors[field.name]))}
+      </div>
+      {formError && <p className="error" role="alert">{formError}</p>}
       <button className="btn primary" type="submit">Save student</button>
     </form>
   );
@@ -143,6 +151,10 @@ const ColumnHeadings = () => (
 );
 
 type FormKey = keyof NewStudent;
+
+const FORM_KEYS: readonly FormKey[] = [
+  'firstName', 'fatherName', 'grandfatherName', 'gender', 'classId', 'guardianName', 'guardianPhone',
+];
 
 const emptyForm: Record<FormKey, string> = {
   firstName: '', fatherName: '', grandfatherName: '', gender: '', classId: '', guardianName: '', guardianPhone: '',

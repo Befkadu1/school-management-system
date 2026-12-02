@@ -35,6 +35,13 @@ npx playwright install chromium  # once
 npm run e2e                      # Playwright, desktop + phone, API mocked in the browser
 ```
 
+## Accessibility
+
+The accessibility statement lists which WCAG 2.2 Level A and AA criteria the web app
+meets, partly meets or does not meet, with the known issues and what is not yet tested:
+[docs/accessibility-statement.md](docs/accessibility-statement.md). The automated checks
+are described in [docs/accessibility/automated-checks.md](docs/accessibility/automated-checks.md).
+
 ## Layout
 
 ```

@@ -28,16 +28,19 @@ function VirtualListInner<T>({ items, rowHeight, height, overscan = 6, getKey, r
   const last = Math.min(items.length, Math.ceil((scrollTop + height) / rowHeight) + overscan);
   const visible = items.slice(first, last);
 
+  // The scroll container is a named <section> (a region) that takes keyboard focus, so it can be
+  // scrolled with the arrow keys (WCAG 2.1.1, axe scrollable-region-focusable). The rows are a
+  // native <ul>/<li> list; the list styles are reset so the rows look the same as before.
   return (
-    <div role="list" aria-label={label} onScroll={onScroll} style={{ height, overflowY: 'auto', position: 'relative' }}>
+    <section aria-label={label} tabIndex={0} onScroll={onScroll} style={{ height, overflowY: 'auto', position: 'relative' }}>
       <div style={{ height: items.length * rowHeight, position: 'relative' }}>
-        <div style={{ transform: `translateY(${first * rowHeight}px)` }}>
+        <ul style={{ margin: 0, padding: 0, listStyle: 'none', transform: `translateY(${first * rowHeight}px)` }}>
           {visible.map((item, i) => (
-            <div role="listitem" key={getKey(item)}>{renderRow(item, first + i)}</div>
+            <li key={getKey(item)}>{renderRow(item, first + i)}</li>
           ))}
-        </div>
+        </ul>
       </div>
-    </div>
+    </section>
   );
 }
 
