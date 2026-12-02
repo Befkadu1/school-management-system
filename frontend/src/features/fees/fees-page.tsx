@@ -7,6 +7,7 @@ import {
 import { useCommand, useViewFactory } from '../../core/platform-provider';
 import { ClosePaymentDialogCommand, RecordPaymentCommand } from './fees.command';
 import { ListRow } from '../../core/views/list-row';
+import { Field } from '../../components/field-factory';
 import { formatBirr } from '../../lib/fp';
 import type { ListItem } from '../../core/views/types';
 import type { InvoiceWithName } from '../../store/fees-slice';
@@ -64,21 +65,24 @@ const Filters = () => {
 
   return (
     <div className="toolbar">
-      <label className="field">
-        Show
-        <select value={filter} onChange={(e) => dispatch(feesActions.filterChanged(e.target.value as StatusFilter))}>
-          {FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
-        </select>
-      </label>
-      <label className="field">
-        Student
-        <input
-          type="search"
-          value={search}
-          placeholder="Name"
-          onChange={(e) => dispatch(feesActions.searchChanged(e.target.value))}
-        />
-      </label>
+      <Field label="Show">
+        {(control) => (
+          <select {...control} value={filter} onChange={(e) => dispatch(feesActions.filterChanged(e.target.value as StatusFilter))}>
+            {FILTERS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
+          </select>
+        )}
+      </Field>
+      <Field label="Student">
+        {(control) => (
+          <input
+            {...control}
+            type="search"
+            value={search}
+            placeholder="Name"
+            onChange={(e) => dispatch(feesActions.searchChanged(e.target.value))}
+          />
+        )}
+      </Field>
     </div>
   );
 };
@@ -165,28 +169,29 @@ const PaymentForm = ({ invoice, onCancel }: { invoice: InvoiceWithName; onCancel
       <h3>Payment from {invoice.studentName}</h3>
       <p className="muted">Balance {formatBirr(invoice.balanceSantim)}</p>
       <div className="form-grid">
-        <label className="field">
-          Amount (birr)
-          <input
-            name="amount"
-            type="number"
-            min="0.01"
-            step="0.01"
-            max={invoice.balanceSantim / 100}
-            defaultValue={invoice.balanceSantim / 100}
-            required
-          />
-        </label>
-        <label className="field">
-          Paid by
-          <select name="method" defaultValue="telebirr">
-            {METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-          </select>
-        </label>
-        <label className="field">
-          Transaction reference
-          <input name="reference" placeholder="Optional" />
-        </label>
+        <Field label="Amount (birr)" required>
+          {(control) => (
+            <input
+              {...control}
+              name="amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              max={invoice.balanceSantim / 100}
+              defaultValue={invoice.balanceSantim / 100}
+            />
+          )}
+        </Field>
+        <Field label="Paid by">
+          {(control) => (
+            <select {...control} name="method" defaultValue="telebirr">
+              {METHODS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+            </select>
+          )}
+        </Field>
+        <Field label="Transaction reference">
+          {(control) => <input {...control} name="reference" placeholder="Optional" />}
+        </Field>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="toolbar">
